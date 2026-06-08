@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ajaib Desktop — BBCA</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0d1117;
+  --surface:     #161b22;
+  --surface-2:   #1c2333;
+  --surface-3:   #21283a;
+  --border:      #2a3140;
+  --border-soft: #1e2636;
+  --text:        #e6edf3;
+  --text-2:      #8b949e;
+  --text-3:      #484f58;
+  --up:          #00d176;
+  --down:        #ff3b30;
+  --up-soft:     rgba(0,209,118,0.08);
+  --down-soft:   rgba(255,59,48,0.08);
+  --amber:       #ffb800;
+  --blue:        #2563eb;
+  --font-ui:     'Inter', -apple-system, sans-serif;
+  --font-data:   'IBM Plex Mono', monospace;
+}
+
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 12px; -webkit-font-smoothing: antialiased; }
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.app {
+  display: grid;
+  grid-template-columns: 44px 1fr 264px 292px;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0; gap: 2px; z-index: 20;
+}
+.sb-logo {
+  width: 28px; height: 28px;
+  background: var(--amber); border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px; color: #000;
+  margin-bottom: 10px; flex-shrink: 0; letter-spacing: -0.04em;
+}
+.sb-icon {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; cursor: pointer;
+  color: var(--text-3); transition: background 100ms, color 100ms;
+}
+.sb-icon svg { width: 17px; height: 17px; }
+.sb-icon:hover { background: var(--surface-2); color: var(--text-2); }
+.sb-icon.active { background: rgba(255,184,0,0.12); color: var(--amber); }
+.sb-spacer { flex: 1; }
+
+/* ═══════════════════════════════════════════
+   MAIN COLUMN
+═══════════════════════════════════════════ */
+.main-col { display: flex; flex-direction: column; overflow: hidden; }
+
+.stock-topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px; height: 44px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.stock-avatar {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.stock-code-label { font-size: 13px; font-weight: 700; }
+.stock-full-label { font-size: 11px; color: var(--text-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 10px; font-weight: 700; border-radius: 3px; padding: 2px 6px;
+}
+.badge-dt { background: rgba(37,99,235,0.18); color: #60a5fa; border: 1px solid rgba(37,99,235,0.3); }
+.badge-tl { background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); }
+.topbar-actions { margin-left: auto; display: flex; gap: 4px; }
+.icon-btn {
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; border: none; background: none;
+  color: var(--text-3); font-size: 14px; cursor: pointer;
+  transition: background 100ms, color 100ms;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text-2); }
+
+.main-tabs {
+  display: flex; align-items: center; height: 34px;
+  padding: 0 12px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+  gap: 0;
+}
+.main-tab {
+  padding: 0 11px; height: 100%;
+  display: flex; align-items: center;
+  font-size: 12px; color: var(--text-2); cursor: pointer;
+  white-space: nowrap; border-bottom: 2px solid transparent;
+  transition: color 100ms, border-color 100ms;
+}
+.main-tab:hover { color: var(--text); }
+.main-tab.active { color: var(--text); border-bottom-color: var(--amber); }
+
+.chart-toolbar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 12px; height: 34px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ohlc-row {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-data); font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ohlc-ticker { color: var(--text); font-weight: 600; }
+.ohlc-sep { color: var(--text-3); }
+.ohlc-v { color: var(--text-2); }
+.ohlc-v span { color: var(--text); }
+.ohlc-flat { color: var(--text-3); }
+.tb-divider { width: 1px; height: 14px; background: var(--border); }
+.tf-btn {
+  font-size: 11px; font-weight: 600; padding: 3px 7px;
+  border-radius: 3px; cursor: pointer; border: none;
+  color: var(--text-2); background: none; transition: all 100ms;
+}
+.tf-btn:hover { background: var(--surface-2); color: var(--text); }
+.tf-btn.active { background: rgba(255,184,0,0.12); color: var(--amber); }
+.chart-save { margin-left: auto; font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); cursor: pointer; }
+
+.chart-area { flex: 1; position: relative; overflow: hidden; }
+#chartCanvas { width: 100%; height: 100%; display: block; }
+
+.account-section {
+  flex: 1; min-height: 180px;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.acct-tabs-row {
+  display: flex; align-items: center; height: 32px;
+  padding: 0 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  justify-content: space-between;
+}
+.acct-tabs-left { display: flex; }
+.acct-tab {
+  padding: 0 10px; height: 32px;
+  display: flex; align-items: center;
+  font-size: 12px; color: var(--text-2); cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.acct-tab:hover { color: var(--text); }
+.acct-tab.active { color: var(--text); border-bottom-color: var(--amber); }
+.acct-title-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 12px 0; flex-shrink: 0;
+}
+.acct-title { font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.acct-expand { font-size: 14px; color: var(--text-3); cursor: pointer; }
+.acct-pane-wrap { flex: 1; position: relative; overflow: hidden; }
+.acct-pane { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+.acct-pane.active { display: flex; }
+
+/* Aset table */
+.acct-table-wrap { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.acct-table { width: 100%; border-collapse: collapse; }
+.acct-thead th {
+  position: sticky; top: 0;
+  font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--text-3); text-align: right; padding: 4px 8px;
+  background: var(--bg); border-bottom: 1px solid var(--border-soft);
+  white-space: nowrap;
+}
+.acct-thead th:first-child { text-align: left; padding-left: 12px; }
+.acct-tr { cursor: pointer; border-bottom: 1px solid var(--border-soft); transition: background 80ms; }
+.acct-tr:hover { background: var(--surface-2); }
+.acct-tr:active { background: var(--surface-3); }
+.acct-td {
+  font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums lining-nums;
+  padding: 5px 8px; text-align: right; color: var(--text-2); white-space: nowrap;
+}
+.acct-td:first-child { text-align: left; padding-left: 12px; font-family: var(--font-ui); font-weight: 700; color: var(--text); font-size: 11px; }
+.acct-td.up { color: var(--up); }
+.acct-td.dn { color: var(--down); }
+.acct-td.name { font-family: var(--font-ui); font-size: 10px; color: var(--text-3); font-weight: 400; }
+.acct-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 12px; border-top: 1px solid var(--border);
+  background: var(--surface-2); flex-shrink: 0;
+}
+.acct-footer-label { font-size: 10px; color: var(--text-3); }
+.acct-footer-val { font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.acct-footer-val.up { color: var(--up); }
+.acct-hint { font-size: 9px; color: var(--text-3); font-style: italic; }
+
+/* Open Order table */
+.oo-table-wrap { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.oo-table { width: 100%; border-collapse: collapse; }
+.oo-thead th {
+  position: sticky; top: 0;
+  font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--text-3); text-align: right; padding: 4px 8px;
+  background: var(--bg); border-bottom: 1px solid var(--border-soft); white-space: nowrap;
+}
+.oo-thead th:first-child { text-align: left; padding-left: 12px; }
+.oo-tr { border-bottom: 1px solid var(--border-soft); transition: background 80ms; }
+.oo-tr:hover { background: var(--surface-2); }
+.oo-td {
+  font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums;
+  padding: 5px 8px; text-align: right; color: var(--text-2); white-space: nowrap;
+}
+.oo-td:first-child { text-align: left; padding-left: 12px; font-family: var(--font-ui); font-weight: 700; color: var(--text); }
+.oo-td.buy-label { color: var(--up); font-family: var(--font-ui); font-weight: 700; }
+.oo-td.sell-label { color: var(--down); font-family: var(--font-ui); font-weight: 700; }
+.oo-status {
+  display: inline-block; font-size: 9px; font-weight: 700; border-radius: 2px; padding: 1px 5px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.oo-status.queued  { background: rgba(255,184,0,0.14); color: var(--amber); }
+.oo-status.partial { background: rgba(0,209,118,0.14); color: var(--up); }
+.oo-status.filled  { background: rgba(0,209,118,0.2);  color: var(--up); }
+.oo-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px; border-top: 1px solid var(--border);
+  background: var(--surface-2); flex-shrink: 0;
+}
+.withdraw-all-btn {
+  font-size: 11px; font-weight: 600; color: var(--down);
+  background: rgba(255,59,48,0.1); border: 1px solid rgba(255,59,48,0.3);
+  border-radius: 4px; padding: 5px 14px; cursor: pointer; transition: all 100ms;
+}
+.withdraw-all-btn:hover { background: rgba(255,59,48,0.2); }
+.oo-count { font-size: 11px; color: var(--text-3); font-family: var(--font-data); }
+.acct-empty { font-size: 11px; color: var(--text-3); text-align: center; padding: 20px; }
+
+/* ═══════════════════════════════════════════
+   MIDDLE COLUMN
+═══════════════════════════════════════════ */
+.mid-col {
+  display: flex; flex-direction: column; overflow: hidden;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.panel-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px; height: 26px;
+  background: var(--surface-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.panel-hdr-title {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-2);
+}
+.panel-hdr-meta { font-size: 10px; color: var(--text-3); font-family: var(--font-data); }
+
+/* Order book — paired format (bid|ask per row) */
+.ob-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--border); }
+.ob-cols {
+  display: grid; grid-template-columns: 36px 56px 1fr 1fr 56px 36px;
+  height: 20px; padding: 0 4px;
+  align-items: center;
+  background: var(--bg); border-bottom: 1px solid var(--border-soft); flex-shrink: 0;
+}
+.ob-c {
+  font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3);
+}
+.ob-c.r { text-align: right; }
+.ob-c.c { text-align: center; }
+.ob-scrollable { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.ob-row {
+  display: grid; grid-template-columns: 36px 56px 1fr 1fr 56px 36px;
+  height: 25px; padding: 0 4px;
+  align-items: center; border-bottom: 1px solid var(--border-soft);
+  position: relative; cursor: pointer;
+}
+.ob-row:hover { background: var(--surface-2); }
+.ob-cell {
+  font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums lining-nums; position: relative; z-index: 1;
+}
+.ob-cell.r { text-align: right; }
+.ob-cell.c { text-align: center; font-weight: 600; }
+.ob-cell.bid { color: var(--up); }
+.ob-cell.ask { color: var(--down); }
+.ob-cell.dim { color: var(--text-3); font-size: 10px; }
+/* Depth bar under each bid/ask cell */
+.ob-row .bid-bar { position: absolute; top:0; bottom:0; left:0; background: rgba(0,209,118,0.06); }
+.ob-row .ask-bar { position: absolute; top:0; bottom:0; right:0; background: rgba(255,59,48,0.06); }
+
+.ob-sum-row {
+  display: grid; grid-template-columns: 36px 56px 1fr 1fr 56px 36px;
+  height: 24px; padding: 0 4px;
+  align-items: center; background: var(--surface-3); border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.ob-sum-cell { font-family: var(--font-data); font-size: 10px; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.ob-sum-cell.r { text-align: right; }
+.ob-sum-cell.c { text-align: center; font-weight: 600; color: var(--text-2); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.ob-mid-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px; height: 28px;
+  background: var(--surface-3); border-bottom: 1px solid var(--border); border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.ob-mid-price { font-family: var(--font-data); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ob-mid-meta { font-family: var(--font-data); font-size: 10px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* Running trade */
+.rt-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.rt-hdr-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px; height: 26px;
+  background: var(--surface-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.toggle-grp { display: flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+.tgl {
+  font-family: var(--font-data); font-size: 10px; padding: 2px 8px;
+  background: none; border: none; cursor: pointer; color: var(--text-3); transition: all 100ms;
+}
+.tgl.on { background: var(--amber); color: #000; font-weight: 600; }
+.rt-cols {
+  display: grid; grid-template-columns: 54px 48px 48px 48px 1fr;
+  height: 20px; padding: 0 6px;
+  align-items: center;
+  background: var(--bg); border-bottom: 1px solid var(--border-soft); flex-shrink: 0;
+}
+.rt-col { font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); text-align: right; }
+.rt-col:first-child { text-align: left; }
+.rt-body { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.rt-row {
+  display: grid; grid-template-columns: 54px 48px 48px 48px 1fr;
+  height: 21px; padding: 0 6px;
+  align-items: center; border-bottom: 1px solid var(--border-soft);
+}
+@keyframes fup   { from { background: rgba(0,209,118,0.2); } to { background: rgba(0,209,118,0.04); } }
+@keyframes fdown { from { background: rgba(255,59,48,0.2); } to { background: rgba(255,59,48,0.04); } }
+.rt-row.new-up   { animation: fup   220ms ease-out forwards; }
+.rt-row.new-down { animation: fdown 220ms ease-out forwards; }
+.rt-cell { font-family: var(--font-data); font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; color: var(--text-2); }
+.rt-cell.t { text-align: left; color: var(--text-3); font-size: 9px; }
+.rt-cell.up { color: var(--up); }
+.rt-cell.dn { color: var(--down); }
+
+/* ═══════════════════════════════════════════
+   RIGHT COLUMN
+═══════════════════════════════════════════ */
+.right-col { display: flex; flex-direction: column; background: var(--surface); overflow: hidden; }
+
+.right-stock-hdr {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.right-avatar {
+  width: 32px; height: 32px; border-radius: 8px; background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.right-code { font-size: 14px; font-weight: 700; }
+.right-name { font-size: 10px; color: var(--text-2); margin-top: 1px; }
+.right-price-block { margin-left: auto; text-align: right; }
+.right-price-num { font-family: var(--font-data); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.right-price-chg { font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.right-tabs {
+  display: flex; height: 36px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.rtab {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; color: var(--text-2); cursor: pointer;
+  border-bottom: 2px solid transparent; transition: color 100ms, border-color 100ms;
+}
+.rtab:hover { color: var(--text); }
+.rtab.active { color: var(--text); border-bottom-color: var(--amber); }
+
+.right-content { flex: 1; position: relative; overflow: hidden; }
+.rpane {
+  position: absolute; inset: 0; display: none;
+  flex-direction: column; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.rpane.active { display: flex; }
+
+/* ─── TRADE TAB ─── */
+.trade-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.bj-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.beli-btn, .jual-btn {
+  height: 34px; border-radius: 6px; border: none; cursor: pointer;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+  transition: filter 100ms;
+}
+.beli-btn { background: var(--blue); color: white; }
+.beli-btn.off { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); }
+.jual-btn { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); }
+.jual-btn.on { background: var(--down); color: white; border-color: transparent; }
+.beli-btn:hover, .jual-btn:hover { filter: brightness(1.1); }
+
+.flabel { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 4px; }
+.acct-row { display: flex; gap: 4px; }
+.acct-chip {
+  flex: 1; height: 28px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer;
+  transition: all 100ms; text-align: center; white-space: nowrap; padding: 0 4px;
+}
+.acct-chip.on { background: var(--blue); color: white; border-color: transparent; }
+.acct-chip.amber { background: rgba(255,184,0,0.12); color: var(--amber); border-color: rgba(255,184,0,0.3); }
+.field-sel {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 7px 10px;
+  color: var(--text); font-size: 12px; font-family: var(--font-ui); outline: none; cursor: pointer;
+}
+.field-sel:focus { border-color: var(--amber); }
+.stepper {
+  display: flex; align-items: center;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+}
+.step-btn {
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  background: none; border: none; cursor: pointer; color: var(--text-2); font-size: 18px;
+  transition: background 100ms; flex-shrink: 0;
+}
+.step-btn:hover { background: var(--surface-2); }
+.step-in {
+  flex: 1; text-align: center; background: none; border: none;
+  font-family: var(--font-data); font-size: 13px; font-variant-numeric: tabular-nums;
+  color: var(--text); outline: none;
+}
+.divider { height: 1px; background: var(--border-soft); }
+.info-line { display: flex; align-items: center; justify-content: space-between; }
+.info-line-lbl { font-size: 11px; color: var(--text-2); display: flex; align-items: center; gap: 4px; }
+.cash-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.info-line-val { font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.limit-badge {
+  display: inline-flex; align-items: center;
+  font-size: 9px; font-weight: 700; border-radius: 2px; padding: 1px 4px;
+  background: rgba(37,99,235,0.18); color: #60a5fa;
+}
+.total-line { display: flex; align-items: baseline; justify-content: space-between; }
+.total-lbl { font-size: 11px; color: var(--text-2); }
+.total-lbl small { display: block; font-size: 9px; color: var(--text-3); }
+.total-val { font-family: var(--font-data); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.tpsl-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+.tpsl-label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.sw { width: 36px; height: 20px; background: var(--surface-3); border-radius: 10px; border: 1px solid var(--border); position: relative; cursor: pointer; transition: background 200ms; }
+.sw::after { content:''; position:absolute; width:14px; height:14px; background:var(--text-3); border-radius:50%; top:2px; left:2px; transition: transform 200ms, background 200ms; }
+.sw.on { background: var(--blue); border-color: var(--blue); }
+.sw.on::after { transform: translateX(16px); background: white; }
+.submit-btn {
+  height: 40px; border-radius: 6px; border: none; cursor: pointer;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.03em; transition: filter 100ms;
+}
+.submit-btn.buy { background: var(--blue); color: white; }
+.submit-btn.sell { background: var(--down); color: white; }
+.submit-btn:hover { filter: brightness(1.1); }
+.rt-expand {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; cursor: pointer; border-top: 1px solid var(--border-soft);
+}
+.rt-expand-label { font-size: 11px; color: var(--text-2); }
+.rt-expand-hint { font-size: 10px; color: var(--text-3); }
+
+/* ─── FAST TRADE (LADDER) TAB ─── */
+/* Top type bar */
+.ldr-type-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 8px; background: var(--surface);
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.ldr-type-sel {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 5px 8px;
+  font-family: var(--font-ui); font-size: 11px; color: var(--text); outline: none; cursor: pointer;
+}
+.ldr-type-sel:focus { border-color: var(--amber); }
+.oc-label { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.oc-box {
+  width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0;
+  background: var(--blue); border: 1px solid var(--blue);
+  display: flex; align-items: center; justify-content: center;
+}
+.oc-box::after { content:'✓'; font-size: 9px; color: white; font-weight: 700; }
+
+/* Ladder grid — 5 col: Beli | Lot | Harga | Lot | Jual */
+.ldr-hdr {
+  display: grid; grid-template-columns: 38px 1fr 80px 1fr 38px;
+  height: 24px; padding: 0;
+  align-items: center;
+  background: var(--surface-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.lhdr {
+  font-size: 10px; font-weight: 600; color: var(--text-2); text-align: center;
+}
+.lhdr.buy-col { color: #6ea8fe; }
+.lhdr.sell-col { color: #f87171; }
+
+.ldr-body { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+.ldr-row {
+  display: grid; grid-template-columns: 38px 1fr 80px 1fr 38px;
+  height: 28px;
+  align-items: center; border-bottom: 1px solid var(--border-soft);
+  position: relative; cursor: pointer;
+}
+.ldr-row:hover { filter: brightness(1.15); }
+.ldr-row:active { filter: brightness(0.88); }
+/* Ask zone = above mid → green prices */
+.ldr-row.ask { background: transparent; }
+/* Bid zone = below mid → red prices */
+.ldr-row.bid { background: transparent; }
+.ldr-row.mid {
+  background: var(--surface-3);
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  cursor: default;
+}
+.ldr-row.has-order.buy  { background: rgba(37,99,235,0.08); }
+.ldr-row.has-order.sell { background: rgba(255,59,48,0.08); }
+
+/* Beli col — blue depth bars */
+.ldr-beli-col {
+  height: 100%; position: relative; overflow: hidden;
+}
+.ldr-beli-bar {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  background: rgba(100,160,255,0.22);
+}
+.ldr-beli-tag {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: #6ea8fe; letter-spacing: 0.04em;
+}
+/* Jual col — red depth bars */
+.ldr-jual-col {
+  height: 100%; position: relative; overflow: hidden;
+}
+.ldr-jual-bar {
+  position: absolute; top: 0; bottom: 0; right: 0;
+  background: rgba(255,100,100,0.18);
+}
+.ldr-jual-tag {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: #f87171; letter-spacing: 0.04em;
+}
+
+.lc { font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums lining-nums; text-align: right; position: relative; z-index: 1; padding-right: 6px; }
+.lc.lot-left  { text-align: right; padding-right: 6px; color: var(--down); }  /* bid lot (red zone) */
+.lc.lot-right { text-align: left;  padding-left: 6px;  color: var(--up); }    /* ask lot (green zone) */
+.lc.price-ask { text-align: center; font-weight: 600; font-size: 12px; color: var(--up); }   /* ask = green */
+.lc.price-bid { text-align: center; font-weight: 600; font-size: 12px; color: var(--down); } /* bid = red */
+.lc.price-mid {
+  text-align: center; font-size: 13px; font-weight: 700; color: var(--text);
+  border: 1.5px solid var(--amber); border-radius: 3px; margin: 0 4px; padding: 1px 4px;
+}
+.lc.dim { color: var(--text-3); text-align: center; }
+
+.order-tag {
+  display: inline-block; font-size: 9px; font-weight: 700;
+  border-radius: 2px; padding: 1px 4px; text-transform: uppercase;
+}
+.order-tag.buy  { background: rgba(37,99,235,0.25); color: #6ea8fe; }
+.order-tag.sell { background: rgba(255,59,48,0.2);  color: var(--down); }
+
+/* Total row (W button + sum) */
+.ldr-total-row {
+  display: grid; grid-template-columns: 38px 1fr 80px 1fr 38px;
+  height: 30px; align-items: center;
+  background: var(--surface-2); border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.ldr-w-btn {
+  height: 22px; margin: 0 4px; border-radius: 4px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  color: var(--text-2); font-size: 10px; font-weight: 700;
+  cursor: pointer; transition: all 100ms;
+}
+.ldr-w-btn:hover { background: rgba(255,59,48,0.15); color: var(--down); border-color: rgba(255,59,48,0.3); }
+.ldr-total-val { font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.ldr-total-val.l { text-align: right; padding-right: 6px; color: var(--down); }
+.ldr-total-val.r { text-align: left;  padding-left: 6px;  color: var(--up); }
+.ldr-total-label { text-align: center; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); }
+
+/* Account info footer */
+.ldr-acct-footer {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ldr-acct-item {
+  padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+}
+.ldr-acct-item + .ldr-acct-item { border-left: 1px solid var(--border); }
+.ldr-acct-lbl {
+  font-size: 9px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text-3);
+  display: flex; align-items: center; gap: 3px;
+}
+.ldr-acct-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+.ldr-acct-val {
+  font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums;
+  color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ldr-acct-val.blue { color: #6ea8fe; }
+.ldr-acct-val.muted { color: var(--text-2); }
+
+/* Bottom bar: account selector + lot stepper */
+.ldr-bottom-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; background: var(--surface); flex-shrink: 0;
+}
+.acct-sel-grp { display: flex; gap: 4px; }
+.acct-sel-chip {
+  display: flex; align-items: center; gap: 3px;
+  padding: 5px 8px; border-radius: 20px; border: 1.5px solid var(--border);
+  font-size: 10px; font-weight: 700; cursor: pointer; transition: all 100ms;
+  background: var(--surface-2); color: var(--text-2);
+}
+.acct-sel-chip.active-reg { background: rgba(37,99,235,0.15); border-color: rgba(37,99,235,0.5); color: #6ea8fe; }
+.acct-sel-chip.active-dt  { background: rgba(255,184,0,0.12); border-color: rgba(255,184,0,0.4); color: var(--amber); }
+.chip-lightning { font-size: 9px; }
+.lot-stepper-label { margin-left: auto; font-size: 11px; color: var(--text-2); }
+.lot-stepper-wrap { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.lot-step-btn {
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2); border: none; cursor: pointer;
+  font-size: 16px; color: var(--text-2); transition: background 100ms;
+}
+.lot-step-btn:hover { background: var(--surface-3); color: var(--text); }
+.lot-step-in {
+  width: 44px; text-align: center; background: var(--bg); border: none;
+  font-family: var(--font-data); font-size: 14px; font-variant-numeric: tabular-nums;
+  font-weight: 600; color: var(--text); outline: none; padding: 0;
+}
+
+/* ─── OVERLAYS ─── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 900; display: none; align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+.confirm-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 20px; width: 280px; box-shadow: 0 24px 64px rgba(0,0,0,0.8);
+}
+.confirm-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+.confirm-info {
+  background: var(--bg); border-radius: 4px; padding: 10px;
+  font-family: var(--font-data); font-size: 11px; font-variant-numeric: tabular-nums;
+  color: var(--text-2); line-height: 2; margin-bottom: 14px;
+}
+.confirm-info b { color: var(--text); }
+.confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cb { height: 36px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: filter 100ms; }
+.cb.cancel { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+.cb.buy { background: var(--up); color: #000; }
+.cb.sell { background: var(--down); color: white; }
+.cb:hover { filter: brightness(1.1); }
+
+.ack-toast {
+  position: fixed; top: 52px; right: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 10px 14px; min-width: 220px;
+  z-index: 800; opacity: 0; transform: translateY(-8px);
+  transition: opacity 100ms linear, transform 100ms ease-out;
+  pointer-events: none; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.ack-toast.show { opacity: 1; transform: translateY(0); }
+.ack-type-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; margin-bottom: 3px; }
+.ack-type-label.buy { color: var(--up); }
+.ack-type-label.sell { color: var(--down); }
+.ack-detail { font-family: var(--font-data); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text); }
+.ack-sub { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Confirm overlay -->
+<div class="overlay" id="overlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="cfTitle">Konfirmasi Order</div>
+    <div class="confirm-info" id="cfInfo"></div>
+    <div class="confirm-btns">
+      <button class="cb cancel" onclick="closeOverlay()">Batal</button>
+      <button class="cb buy" id="cfOk" onclick="execOrder()">Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ack toast -->
+<div class="ack-toast" id="ackToast">
+  <div class="ack-type-label buy" id="ackType">BUY SUBMITTED</div>
+  <div class="ack-detail" id="ackDetail">BBCA 10 lot @ 5,075</div>
+  <div class="ack-sub">Antri · menunggu ack JATS...</div>
+</div>
+
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sb-logo">A</div>
+    <div class="sb-icon" title="Watchlist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <div class="sb-icon active" title="Layout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </div>
+    <div class="sb-icon" title="Portfolio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    </div>
+    <div class="sb-icon" title="Market">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="sb-icon" title="Screener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </div>
+    <div class="sb-icon" title="Broker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="sb-spacer"></div>
+    <div class="sb-icon" title="Notifikasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </div>
+    <div class="sb-icon" title="Profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+  </aside>
+
+  <!-- ── MAIN COLUMN ── -->
+  <main class="main-col">
+    <div class="stock-topbar">
+      <div class="stock-avatar">B</div>
+      <span class="stock-code-label">BBCA</span>
+      <span class="stock-full-label">Bank Central Asia Tbk.</span>
+      <span class="badge badge-dt">⚡ DT 25x</span>
+      <span class="badge badge-tl">TL</span>
+      <div class="topbar-actions">
+        <button class="icon-btn">↻</button>
+        <button class="icon-btn">+</button>
+      </div>
+    </div>
+
+    <div class="main-tabs">
+      <div class="main-tab active">Chart</div>
+      <div class="main-tab">Broker Summary</div>
+      <div class="main-tab">Order Queue</div>
+      <div class="main-tab">Done Details</div>
+      <div class="main-tab">Insider</div>
+      <div class="main-tab">Profile</div>
+      <div class="main-tab">Corp Action</div>
+      <div class="main-tab">Key Stats</div>
+      <div class="main-tab">Analysis</div>
+    </div>
+
+    <div class="chart-toolbar">
+      <div class="ohlc-row">
+        <span class="ohlc-ticker">BBCA · 15</span>
+        <span class="ohlc-sep">·</span>
+        <span class="ohlc-v">O <span id="ohlcO">5,325</span></span>
+        <span class="ohlc-v">H <span id="ohlcH">5,375</span></span>
+        <span class="ohlc-v">L <span id="ohlcL">5,075</span></span>
+        <span class="ohlc-v">C <span id="ohlcC">5,075</span></span>
+        <span class="ohlc-flat" id="ohlcChg">0.00 (0.00%)</span>
+      </div>
+      <div class="tb-divider"></div>
+      <button class="tf-btn active">15m</button>
+      <button class="tf-btn">1h</button>
+      <button class="tf-btn">1D</button>
+      <button class="tf-btn">5D</button>
+      <div class="tb-divider"></div>
+      <button class="icon-btn" style="font-size:12px">⊞</button>
+      <button class="icon-btn" style="font-size:12px">✎</button>
+      <button class="chart-save">Save ▾</button>
+    </div>
+
+    <div class="chart-area">
+      <canvas id="chartCanvas"></canvas>
+    </div>
+
+    <div class="account-section">
+      <div class="acct-tabs-row">
+        <div class="acct-tabs-left">
+          <div class="acct-tab active" id="acctTabAset" onclick="switchAcctTab('aset')">Aset</div>
+          <div class="acct-tab" id="acctTabOrder" onclick="switchAcctTab('order')">Open Order</div>
+          <div class="acct-tab" id="acctTabHist" onclick="switchAcctTab('hist')">Riwayat</div>
+        </div>
+        <span class="acct-title">Account Manager</span>
+      </div>
+
+      <div class="acct-pane-wrap">
+
+        <!-- ASET TAB -->
+        <div class="acct-pane active" id="acctAset">
+          <div class="acct-table-wrap">
+            <table class="acct-table">
+              <thead class="acct-thead">
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama</th>
+                  <th>Avg</th>
+                  <th>Last</th>
+                  <th>Lot</th>
+                  <th>Saham</th>
+                  <th>Nilai</th>
+                  <th>Pts(+/-)</th>
+                  <th>(%)</th>
+                </tr>
+              </thead>
+              <tbody id="asetBody"></tbody>
+            </table>
+          </div>
+          <div class="acct-footer">
+            <span class="acct-footer-label">Total Nilai Portofolio</span>
+            <span class="acct-footer-val" id="totalPortoVal">Rp238.175.000</span>
+            <span class="acct-footer-val up" id="totalPortoPnl">▲ +Rp3.225.000 (+1.37%)</span>
+            <span class="acct-hint">Klik 2x baris untuk Jual cepat</span>
+          </div>
+        </div>
+
+        <!-- OPEN ORDER TAB -->
+        <div class="acct-pane" id="acctOrder">
+          <div class="oo-table-wrap">
+            <table class="oo-table">
+              <thead class="oo-thead">
+                <tr>
+                  <th>Kode</th>
+                  <th>Sisi</th>
+                  <th>Harga</th>
+                  <th>Lot</th>
+                  <th>Terisi</th>
+                  <th>Nilai</th>
+                  <th>Tipe</th>
+                  <th>Status</th>
+                  <th>Waktu</th>
+                </tr>
+              </thead>
+              <tbody id="ooBody"></tbody>
+            </table>
+          </div>
+          <div class="oo-footer">
+            <span class="oo-count" id="ooCount">3 order aktif</span>
+            <button class="withdraw-all-btn" onclick="withdrawAll()">Tarik Semua ✕</button>
+          </div>
+        </div>
+
+        <!-- RIWAYAT TAB -->
+        <div class="acct-pane" id="acctHist">
+          <div class="acct-empty">Tidak ada riwayat hari ini</div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ── MIDDLE COLUMN ── -->
+  <section class="mid-col">
+    <!-- Order Book (top 50%) -->
+    <div class="ob-wrap">
+      <div class="panel-hdr">
+        <span class="panel-hdr-title">Order Book</span>
+        <span class="panel-hdr-meta">10 level</span>
+      </div>
+      <div class="ob-cols">
+        <span class="ob-c">Freq</span>
+        <span class="ob-c r">Lot</span>
+        <span class="ob-c c">Bid</span>
+        <span class="ob-c c">Ask</span>
+        <span class="ob-c r">Lot</span>
+        <span class="ob-c r">Freq</span>
+      </div>
+      <div class="ob-mid-strip">
+        <div>
+          <span class="ob-mid-price" id="obMid" style="color:var(--text)">5,075</span>
+          <span class="ob-mid-meta" id="obChg" style="margin-left:6px">▲ 0 (0.00%)</span>
+        </div>
+        <div class="ob-mid-meta">Vol <span id="obVol">142.4M</span></div>
+      </div>
+      <div class="ob-scrollable" id="obRows"></div>
+      <div class="ob-sum-row" id="obSum">
+        <span class="ob-sum-cell dim"></span>
+        <span class="ob-sum-cell r" id="sumBidLot">0</span>
+        <span class="ob-sum-cell c">Total</span>
+        <span class="ob-sum-cell c">Total</span>
+        <span class="ob-sum-cell r" id="sumAskLot">0</span>
+        <span class="ob-sum-cell dim"></span>
+      </div>
+    </div>
+
+    <!-- Running Trade (bottom 50%) -->
+    <div class="rt-wrap">
+      <div class="rt-hdr-row">
+        <span class="panel-hdr-title">Running Trade</span>
+        <div class="toggle-grp">
+          <button class="tgl on" id="rt1s" onclick="setRtSpeed(1)">1s</button>
+          <button class="tgl" id="rt60s" onclick="setRtSpeed(60)">60s</button>
+        </div>
+      </div>
+      <div class="rt-cols">
+        <span class="rt-col" style="text-align:left">Waktu</span>
+        <span class="rt-col">BidTrd</span>
+        <span class="rt-col">OffTrd</span>
+        <span class="rt-col">BidNet</span>
+        <span class="rt-col">OffNet</span>
+      </div>
+      <div class="rt-body" id="rtBody"></div>
+    </div>
+  </section>
+
+  <!-- ── RIGHT COLUMN ── -->
+  <aside class="right-col">
+    <div class="right-stock-hdr">
+      <div class="right-avatar">B</div>
+      <div>
+        <div class="right-code">BBCA</div>
+        <div class="right-name">Bank Central Asia Tbk.</div>
+      </div>
+      <div class="right-price-block">
+        <div class="right-price-num" id="rPrice" style="color:var(--text)">5,075</div>
+        <div class="right-price-chg" id="rChg" style="color:var(--text-3)">0%</div>
+      </div>
+    </div>
+
+    <div class="right-tabs">
+      <div class="rtab active" id="trdBtn" onclick="switchTab('trade')">Trade</div>
+      <div class="rtab" id="fstBtn" onclick="switchTab('fast')">Fast Trade</div>
+    </div>
+
+    <div class="right-content">
+      <!-- TRADE TAB -->
+      <div class="rpane active" id="trdPane">
+        <div class="trade-body">
+          <div class="bj-btns">
+            <button class="beli-btn" id="beliBtn" onclick="setMode('beli')">Beli</button>
+            <button class="jual-btn" id="jualBtn" onclick="setMode('jual')">Jual</button>
+          </div>
+          <div>
+            <div class="flabel">Akun</div>
+            <div class="acct-row">
+              <div class="acct-chip">Cash Rp</div>
+              <div class="acct-chip on">Regular</div>
+              <div class="acct-chip amber">⚡ DT 25x</div>
+            </div>
+          </div>
+          <div>
+            <div class="flabel">Tipe Order</div>
+            <select class="field-sel">
+              <option>Limit</option><option>Market</option><option>Enhanced Limit</option>
+            </select>
+          </div>
+          <div>
+            <div class="flabel">Harga</div>
+            <div class="stepper">
+              <button class="step-btn" onclick="adjPrice(-1)">−</button>
+              <input class="step-in" id="tPrice" value="5,075" oninput="calcTotal()">
+              <button class="step-btn" onclick="adjPrice(+1)">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="flabel">Lot</div>
+            <div class="stepper">
+              <button class="step-btn" onclick="adjLot(-1)">−</button>
+              <input class="step-in" id="tLot" value="1" oninput="calcTotal()">
+              <button class="step-btn" onclick="adjLot(+1)">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="flabel">Periode</div>
+            <select class="field-sel">
+              <option>Hari</option><option>GTC</option><option>GTD</option>
+            </select>
+          </div>
+          <div class="divider"></div>
+          <div class="total-line">
+            <div class="total-lbl">Total Beli<small>(Plus Fee)</small></div>
+            <div class="total-val" id="tTotal">Rp509,183</div>
+          </div>
+          <div class="tpsl-row">
+            <span class="tpsl-label">Take Profit / Stop Loss</span>
+            <div class="sw" id="tpslSw" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="info-line">
+            <span class="info-line-lbl"><span class="cash-dot"></span> Cash</span>
+            <span class="info-line-val">Rp6.462.473</span>
+          </div>
+          <div class="info-line">
+            <span class="info-line-lbl">Trade Limit</span>
+            <span class="info-line-val"><span class="limit-badge">✓10x</span> Rp90.170.397</span>
+          </div>
+          <div class="divider"></div>
+          <button class="submit-btn buy" id="tSubmit" onclick="submitTrade()">Beli</button>
+          <div class="rt-expand" onclick="switchTab('fast')">
+            <span class="rt-expand-label">Running Trade ↗</span>
+            <span class="rt-expand-hint">Fast Trade</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAST TRADE (LADDER) TAB -->
+      <div class="rpane" id="fstPane">
+
+        <!-- Type selector -->
+        <div class="ldr-type-bar">
+          <select class="ldr-type-sel" id="ldrTypeSel">
+            <option>Type: Limit</option>
+            <option>Type: Market</option>
+            <option>Type: Enhanced Limit</option>
+          </select>
+          <label class="oc-label">
+            <div class="oc-box"></div>
+            Konfirmasi Order
+          </label>
+        </div>
+
+        <!-- Column headers -->
+        <div class="ldr-hdr">
+          <span class="lhdr buy-col">Beli</span>
+          <span class="lhdr" style="text-align:right;padding-right:6px">Lot</span>
+          <span class="lhdr">Harga</span>
+          <span class="lhdr" style="text-align:left;padding-left:6px">Lot</span>
+          <span class="lhdr sell-col">Jual</span>
+        </div>
+
+        <!-- Ladder rows -->
+        <div class="ldr-body" id="ldrBody"></div>
+
+        <!-- Total row: W | bid total | Total | ask total | W -->
+        <div class="ldr-total-row">
+          <button class="ldr-w-btn" onclick="withdrawAllLadder('bid')" title="Tarik semua order beli">W</button>
+          <span class="ldr-total-val l" id="ldrTotalBid">—</span>
+          <span class="ldr-total-label">Total</span>
+          <span class="ldr-total-val r" id="ldrTotalAsk">—</span>
+          <button class="ldr-w-btn" onclick="withdrawAllLadder('ask')" title="Tarik semua order jual">W</button>
+        </div>
+
+        <!-- Account info: Cash | Trade Limit | Max Sell -->
+        <div class="ldr-acct-footer">
+          <div class="ldr-acct-item">
+            <span class="ldr-acct-lbl"><span class="ldr-acct-dot"></span> Cash</span>
+            <span class="ldr-acct-val" id="ldrCash">Rp150.999.000</span>
+          </div>
+          <div class="ldr-acct-item" id="ldrLimitItem">
+            <span class="ldr-acct-lbl" id="ldrLimitLabel">Trade Limit (6x)</span>
+            <span class="ldr-acct-val blue" id="ldrLimitVal">Rp900.999.898</span>
+          </div>
+          <div class="ldr-acct-item">
+            <span class="ldr-acct-lbl">Max Sell (lot)</span>
+            <span class="ldr-acct-val muted" id="ldrMaxSell">0</span>
+          </div>
+        </div>
+
+        <!-- Bottom: account selector + lot stepper -->
+        <div class="ldr-bottom-bar">
+          <div class="acct-sel-grp">
+            <div class="acct-sel-chip active-reg" id="chipReg" onclick="setLdrAcct('reg')">
+              <span>Reg</span>
+              <span class="chip-lightning">⚡</span>
+              <span>6x</span>
+            </div>
+            <div class="acct-sel-chip" id="chipDT" onclick="setLdrAcct('dt')">
+              <span>DT</span>
+              <span class="chip-lightning">⚡</span>
+              <span>20x</span>
+            </div>
+          </div>
+          <span class="lot-stepper-label">Lot</span>
+          <div class="lot-stepper-wrap">
+            <button class="lot-step-btn" onclick="adjLdrLot(-1)">−</button>
+            <input class="lot-step-in" id="ldrLot" value="10" type="number" min="1">
+            <button class="lot-step-btn" onclick="adjLdrLot(+1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const PREV = 5075;
+let currentPrice = 5075;
+let tradeSide = 'beli';
+let activeTab  = 'trade';
+let rtTimerId  = null;
+let pending    = null;
+let ladderRows = [];
+
+function fmt(n)   { return Math.round(n).toLocaleString('id-ID'); }
+function vfmt(v)  { return v >= 1e6 ? (v/1e6).toFixed(2)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; }
+function sign(n)  { return n > 0 ? '+' + fmt(n) : fmt(n); }
+function tick()   { return currentPrice < 200 ? 1 : currentPrice < 500 ? 2 : currentPrice < 2000 ? 5 : currentPrice < 5000 ? 25 : 50; }
+function now()    { const d=new Date(); return [d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':'); }
+
+// ═══════════════════════════════════════════════════════
+// CHART
+// ═══════════════════════════════════════════════════════
+function drawChart() {
+  const canvas = document.getElementById('chartCanvas');
+  const el = canvas.parentElement;
+  canvas.width  = el.offsetWidth;
+  canvas.height = el.offsetHeight;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, W, H);
+
+  // Generate candles
+  const N = 64;
+  const candles = [];
+  let p = 5380;
+  for (let i = 0; i < N; i++) {
+    const o = p;
+    const delta = (Math.random() - 0.5) * 90;
+    const c = Math.max(4900, Math.min(5500, o + delta));
+    const h = Math.max(o, c) + Math.random() * 45;
+    const l = Math.min(o, c) - Math.random() * 45;
+    const v = Math.random() * 2e6 + 1e5;
+    candles.push({ o, h, l, c, v }); p = c;
+  }
+  candles[N-1].c = currentPrice;
+  candles[N-1].o = currentPrice + 40;
+  candles[N-1].l = currentPrice - 20;
+  candles[N-1].h = currentPrice + 60;
+
+  const pMin = Math.min(...candles.map(c=>c.l)) - 60;
+  const pMax = Math.max(...candles.map(c=>c.h)) + 60;
+  const vMax = Math.max(...candles.map(c=>c.v));
+  const chartH = H * 0.76, volH = H * 0.16, volY = H * 0.80;
+  const priceW = 56, leftPad = 0;
+  const usableW = W - priceW;
+  const gap = usableW / N;
+  const bw  = Math.max(3, gap * 0.7);
+
+  function py(v) { return chartH - ((v-pMin)/(pMax-pMin))*chartH; }
+
+  // Grid
+  for (let i = 0; i <= 4; i++) {
+    const y = (chartH/4)*i;
+    ctx.strokeStyle = '#1a2030'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W-priceW,y); ctx.stroke();
+    const val = pMax - ((pMax-pMin)/4)*i;
+    ctx.fillStyle = '#484f58'; ctx.font='10px IBM Plex Mono'; ctx.textAlign='right';
+    ctx.fillText(fmt(val), W-2, y-2);
+  }
+
+  // Volume bars
+  candles.forEach((c,i) => {
+    const x = leftPad + i*gap + (gap-bw)/2;
+    const bh = (c.v/vMax)*volH;
+    ctx.fillStyle = c.c>=c.o ? 'rgba(0,209,118,0.28)' : 'rgba(255,59,48,0.28)';
+    ctx.fillRect(x, volY+volH-bh, bw, bh);
+  });
+
+  // MA 10
+  ctx.strokeStyle = 'rgba(255,152,0,0.7)'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  candles.forEach((c,i) => {
+    const sl = candles.slice(Math.max(0,i-9),i+1);
+    const ma = sl.reduce((s,x)=>s+x.c,0)/sl.length;
+    const x = leftPad + i*gap + gap/2;
+    i===0 ? ctx.moveTo(x,py(ma)) : ctx.lineTo(x,py(ma));
+  });
+  ctx.stroke();
+
+  // Candles
+  candles.forEach((c,i) => {
+    const up = c.c >= c.o;
+    const col = up ? '#00d176' : '#ff3b30';
+    const x = leftPad + i*gap + (gap-bw)/2;
+    const cx = x + bw/2;
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, py(c.h)); ctx.lineTo(cx, py(c.l)); ctx.stroke();
+    ctx.fillStyle = col;
+    const by = Math.min(py(c.o),py(c.c));
+    const bh = Math.max(1, Math.abs(py(c.o)-py(c.c)));
+    ctx.fillRect(x, by, bw, bh);
+  });
+
+  // Current price line
+  const cy = py(currentPrice);
+  ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(255,184,0,0.4)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W-priceW,cy); ctx.stroke();
+  ctx.setLineDash([]);
+  const isUp = currentPrice >= PREV;
+  ctx.fillStyle = isUp ? '#00d176' : '#ff3b30';
+  ctx.fillRect(W-priceW, cy-9, priceW, 18);
+  ctx.fillStyle = '#000'; ctx.font='bold 10px IBM Plex Mono'; ctx.textAlign='center';
+  ctx.fillText(fmt(currentPrice), W-priceW/2, cy+3);
+}
+
+// ═══════════════════════════════════════════════════════
+// ORDER BOOK (paired Bid | Ask per row)
+// ═══════════════════════════════════════════════════════
+function buildOBData() {
+  const t = tick(), rows = [];
+  let sumB = 0, sumA = 0;
+  for (let i = 1; i <= 10; i++) {
+    const bidP = currentPrice - i*t, askP = currentPrice + i*t;
+    const bidL = Math.floor(Math.random()*150000+5000);
+    const askL = Math.floor(Math.random()*150000+5000);
+    const bidF = Math.floor(Math.random()*800+20);
+    const askF = Math.floor(Math.random()*800+20);
+    sumB += bidL; sumA += askL;
+    rows.push({ bidP, bidL, bidF, askP, askL, askF });
+  }
+  return { rows, sumB, sumA };
+}
+
+function renderOB() {
+  const { rows, sumB, sumA } = buildOBData();
+  const maxL = Math.max(...rows.map(r=>Math.max(r.bidL,r.askL)));
+  const container = document.getElementById('obRows');
+  container.innerHTML = '';
+  rows.forEach(r => {
+    const bPct = (r.bidL/maxL*45).toFixed(1);
+    const aPct = (r.askL/maxL*45).toFixed(1);
+    const row = document.createElement('div');
+    row.className = 'ob-row';
+    row.innerHTML = `
+      <div class="bid-bar" style="width:${bPct}%"></div>
+      <div class="ask-bar" style="width:${aPct}%"></div>
+      <span class="ob-cell bid">${r.bidF}</span>
+      <span class="ob-cell r bid">${fmt(r.bidL)}</span>
+      <span class="ob-cell c bid">${fmt(r.bidP)}</span>
+      <span class="ob-cell c ask">${fmt(r.askP)}</span>
+      <span class="ob-cell r ask">${fmt(r.askL)}</span>
+      <span class="ob-cell r ask">${r.askF}</span>
+    `;
+    container.appendChild(row);
+  });
+  document.getElementById('sumBidLot').textContent = fmt(sumB);
+  document.getElementById('sumAskLot').textContent = fmt(sumA);
+}
+
+// ═══════════════════════════════════════════════════════
+// RUNNING TRADE TAPE
+// ═══════════════════════════════════════════════════════
+function pushRtRow() {
+  const body = document.getElementById('rtBody');
+  const bt = Math.floor(Math.random()*800+30);
+  const ot = Math.floor(Math.random()*800+30);
+  const bn = bt-ot, on_ = ot-bt;
+  const up = bn >= 0;
+  const row = document.createElement('div');
+  row.className = `rt-row new-${up?'up':'down'}`;
+  row.innerHTML = `
+    <span class="rt-cell t">${now()}</span>
+    <span class="rt-cell ${up?'up':''}">${fmt(bt)}</span>
+    <span class="rt-cell ${!up?'up':''}">${fmt(ot)}</span>
+    <span class="rt-cell ${bn>=0?'up':'dn'}">${sign(bn)}</span>
+    <span class="rt-cell ${on_>=0?'up':'dn'}">${sign(on_)}</span>
+  `;
+  body.insertBefore(row, body.firstChild);
+  while (body.children.length > 120) body.removeChild(body.lastChild);
+}
+
+function setRtSpeed(s) {
+  document.getElementById('rt1s').classList.toggle('on', s===1);
+  document.getElementById('rt60s').classList.toggle('on', s!==1);
+  if (rtTimerId) clearInterval(rtTimerId);
+  rtTimerId = setInterval(pushRtRow, s===1 ? 800 : 3500);
+}
+
+// Seed tape
+for (let i=0; i<25; i++) pushRtRow();
+setRtSpeed(1);
+
+// ═══════════════════════════════════════════════════════
+// LADDER
+// ═══════════════════════════════════════════════════════
+let ldrAcct = 'reg'; // 'reg' | 'dt'
+
+const LDR_ACCT = {
+  reg: { label: 'Trade Limit (6x)',   mult: 6,  cash: 150999000,  limit: 900999898  },
+  dt:  { label: 'DT Limit (20x)',     mult: 20, cash: 150999000,  limit: 3019980000 },
+};
+
+function buildLadder() {
+  const t = tick(), levels = 20;
+  const rows = [];
+  let maxBid = 0, maxAsk = 0, sumBid = 0, sumAsk = 0;
+
+  // Ask levels (above price) — highest first
+  for (let i = levels; i >= 1; i--) {
+    const price = currentPrice + i*t;
+    const askV = Math.floor(Math.random()*600000+10000);
+    maxAsk = Math.max(maxAsk, askV); sumAsk += askV;
+    rows.push({ price, zone:'ask', askV, bidV:0, myOrder:null });
+  }
+  // Mid row
+  rows.push({ price:currentPrice, zone:'mid', askV:0, bidV:0, myOrder:null });
+  // Bid levels (below price)
+  for (let i = 1; i <= levels; i++) {
+    const price = currentPrice - i*t;
+    const bidV = Math.floor(Math.random()*600000+10000);
+    maxBid = Math.max(maxBid, bidV); sumBid += bidV;
+    rows.push({ price, zone:'bid', askV:0, bidV, myOrder:null });
+  }
+  ladderRows = rows;
+  ladderRows._maxBid = maxBid; ladderRows._maxAsk = maxAsk;
+  ladderRows._sumBid = sumBid; ladderRows._sumAsk = sumAsk;
+}
+
+function renderLadder() {
+  const body = document.getElementById('ldrBody');
+  body.innerHTML = '';
+  const mxB = ladderRows._maxBid || 1, mxA = ladderRows._maxAsk || 1;
+
+  ladderRows.forEach((r, idx) => {
+    const el = document.createElement('div');
+    el.className = `ldr-row ${r.zone}${r.myOrder ? ' has-order ' + r.myOrder : ''}`;
+
+    if (r.zone === 'ask') {
+      // Ask row: Beli col (blue bar) | empty lot | ask price (green) | ask volume | Jual col (empty)
+      const pctBeli = (r.askV/mxA*90).toFixed(1);  // beli col depth = indicates buy interest
+      const pctJual = (r.askV/mxA*60).toFixed(1);
+
+      const beliContent = r.myOrder === 'buy'
+        ? `<div class="ldr-beli-bar" style="width:100%"></div><div class="ldr-beli-tag"><span class="order-tag buy">Beli</span></div>`
+        : `<div class="ldr-beli-bar" style="width:${pctBeli}%"></div>`;
+      const jualContent = `<div class="ldr-jual-bar" style="width:${pctJual}%"></div>`;
+
+      el.innerHTML = `
+        <div class="ldr-beli-col">${beliContent}</div>
+        <span class="lc dim" style="text-align:right;padding-right:6px"></span>
+        <span class="lc price-ask">${fmt(r.price)}</span>
+        <span class="lc lot-right">${fmt(r.askV)}</span>
+        <div class="ldr-jual-col">${jualContent}</div>
+      `;
+      el.addEventListener('click', () => onLadderClick(r, idx));
+
+    } else if (r.zone === 'bid') {
+      // Bid row: Beli col (blue bar) | bid volume | bid price (red) | empty lot | Jual col (pink bar)
+      const pctBeli = (r.bidV/mxB*60).toFixed(1);
+      const pctJual = (r.bidV/mxB*90).toFixed(1);
+
+      const beliContent = `<div class="ldr-beli-bar" style="width:${pctBeli}%"></div>`;
+      const jualContent = r.myOrder === 'sell'
+        ? `<div class="ldr-jual-bar" style="width:100%"></div><div class="ldr-jual-tag"><span class="order-tag sell">Jual</span></div>`
+        : `<div class="ldr-jual-bar" style="width:${pctJual}%"></div>`;
+
+      el.innerHTML = `
+        <div class="ldr-beli-col">${beliContent}</div>
+        <span class="lc lot-left">${fmt(r.bidV)}</span>
+        <span class="lc price-bid">${fmt(r.price)}</span>
+        <span class="lc dim" style="text-align:left;padding-left:6px"></span>
+        <div class="ldr-jual-col">${jualContent}</div>
+      `;
+      el.addEventListener('click', () => onLadderClick(r, idx));
+
+    } else {
+      // Mid row
+      el.innerHTML = `
+        <div class="ldr-beli-col"><div class="ldr-beli-bar" style="width:40%"></div></div>
+        <span class="lc dim" style="text-align:right;padding-right:6px">—</span>
+        <span class="lc price-mid">${fmt(r.price)}</span>
+        <span class="lc dim" style="text-align:left;padding-left:6px">—</span>
+        <div class="ldr-jual-col"><div class="ldr-jual-bar" style="width:40%"></div></div>
+      `;
+    }
+
+    body.appendChild(el);
+  });
+
+  // Update totals
+  document.getElementById('ldrTotalBid').textContent = fmt(ladderRows._sumBid);
+  document.getElementById('ldrTotalAsk').textContent = fmt(ladderRows._sumAsk);
+
+  // Scroll to mid
+  setTimeout(() => {
+    const midEl = body.querySelector('.ldr-row.mid');
+    if (midEl) midEl.scrollIntoView({ block: 'center' });
+  }, 10);
+}
+
+function onLadderClick(r, idx) {
+  const qty  = parseInt(document.getElementById('ldrLot').value) || 10;
+  // Click ask zone (green, above) → BUY at that price
+  // Click bid zone (red, below)  → SELL at that price
+  const side = r.zone === 'ask' ? 'buy' : 'sell';
+  pending = { r, idx, side, qty };
+
+  document.getElementById('cfTitle').textContent = `Konfirmasi ${side === 'buy' ? 'Beli' : 'Jual'}`;
+  document.getElementById('cfInfo').innerHTML =
+    `Kode: <b>BBCA</b><br>` +
+    `Sisi: <b style="color:${side==='buy'?'var(--up)':'var(--down)'};">${side==='buy'?'BELI':'JUAL'}</b><br>` +
+    `Harga: <b>${fmt(r.price)}</b><br>` +
+    `Lot: <b>${qty}</b><br>` +
+    `Est. Nilai: <b>Rp${fmt(r.price * qty * 100)}</b>`;
+  const okBtn = document.getElementById('cfOk');
+  okBtn.textContent = side === 'buy' ? 'Beli Sekarang' : 'Jual Sekarang';
+  okBtn.className = `cb ${side}`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('open');
+  pending = null;
+}
+
+function execOrder() {
+  document.getElementById('overlay').classList.remove('open');
+  if (!pending) return;
+  const { r, side, qty } = pending;
+  r.myOrder = side;
+  renderLadder();
+  showAck(side, `BBCA ${qty} lot @ ${fmt(r.price)}`);
+  pending = null;
+}
+
+function showAck(side, detail) {
+  const t = document.getElementById('ackToast');
+  document.getElementById('ackType').textContent   = side === 'buy' ? 'BUY SUBMITTED' : 'SELL SUBMITTED';
+  document.getElementById('ackType').className     = `ack-type-label ${side}`;
+  document.getElementById('ackDetail').textContent = detail;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function withdrawAllLadder(side) {
+  ladderRows.forEach(r => { if (r.myOrder === (side==='bid'?'buy':'sell')) r.myOrder = null; });
+  renderLadder();
+  showAck('sell', `Order ${side==='bid'?'beli':'jual'} ditarik dari JATS`);
+}
+
+function adjLdrLot(d) {
+  const el = document.getElementById('ldrLot');
+  el.value = Math.max(1, parseInt(el.value||10) + d);
+}
+
+function setLdrAcct(acct) {
+  ldrAcct = acct;
+  document.getElementById('chipReg').className = `acct-sel-chip${acct==='reg'?' active-reg':''}`;
+  document.getElementById('chipDT').className  = `acct-sel-chip${acct==='dt'?' active-dt':''}`;
+  const cfg = LDR_ACCT[acct];
+  document.getElementById('ldrLimitLabel').textContent = cfg.label;
+  document.getElementById('ldrLimitVal').textContent   = 'Rp' + fmt(cfg.limit);
+  document.getElementById('ldrCash').textContent       = 'Rp' + fmt(cfg.cash);
+  // Max sell = from aset data (total shares of BBCA / 100 as lots)
+  const bbca = asetData.find(a=>a.code==='BBCA');
+  document.getElementById('ldrMaxSell').textContent = bbca ? fmt(bbca.lot) : '0';
+}
+
+// ═══════════════════════════════════════════════════════
+// TRADE TAB
+// ═══════════════════════════════════════════════════════
+function setMode(m) {
+  tradeSide = m;
+  const beli = document.getElementById('beliBtn');
+  const jual = document.getElementById('jualBtn');
+  beli.className = m==='beli' ? 'beli-btn' : 'beli-btn off';
+  jual.className = m==='jual' ? 'jual-btn on' : 'jual-btn';
+  const sub = document.getElementById('tSubmit');
+  sub.textContent = m === 'beli' ? 'Beli' : 'Jual';
+  sub.className = `submit-btn ${m==='beli'?'buy':'sell'}`;
+  calcTotal();
+}
+
+function adjPrice(d) {
+  const v = parseInt((document.getElementById('tPrice').value||'0').replace(/\D/g,'')) || currentPrice;
+  document.getElementById('tPrice').value = fmt(Math.max(1, v + d * tick()));
+  calcTotal();
+}
+
+function adjLot(d) {
+  const v = parseInt(document.getElementById('tLot').value||'1');
+  document.getElementById('tLot').value = Math.max(1, v + d);
+  calcTotal();
+}
+
+function calcTotal() {
+  const p = parseInt((document.getElementById('tPrice').value||'0').replace(/\D/g,''));
+  const l = parseInt(document.getElementById('tLot').value||'0');
+  const val = p * l * 100;
+  document.getElementById('tTotal').textContent = 'Rp' + fmt(val * 1.0018);
+}
+
+function submitTrade() {
+  const p = document.getElementById('tPrice').value;
+  const l = document.getElementById('tLot').value;
+  const s = tradeSide === 'beli' ? 'buy' : 'sell';
+  showAck(s, `BBCA ${l} lot @ ${p}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('trdBtn').classList.toggle('active', tab==='trade');
+  document.getElementById('fstBtn').classList.toggle('active', tab==='fast');
+  document.getElementById('trdPane').classList.toggle('active', tab==='trade');
+  document.getElementById('fstPane').classList.toggle('active', tab==='fast');
+  if (tab === 'fast') { buildLadder(); renderLadder(); setLdrAcct(ldrAcct); }
+}
+
+// ═══════════════════════════════════════════════════════
+// PRICE SIMULATION
+// ═══════════════════════════════════════════════════════
+function updatePrice() {
+  if (Math.random() > 0.35) {
+    const dir = Math.random() > 0.47 ? 1 : -1;
+    const t = tick();
+    currentPrice = Math.max(4800, currentPrice + dir * t * (Math.random() > 0.8 ? 2 : 1));
+    currentPrice = Math.round(currentPrice / t) * t;
+
+    const chg = currentPrice - PREV;
+    const pct = ((chg/PREV)*100).toFixed(2);
+    const isUp = chg >= 0;
+    const col = isUp ? 'var(--up)' : 'var(--down)';
+    const arrow = isUp ? '▲' : '▼';
+
+    document.getElementById('rPrice').textContent = fmt(currentPrice);
+    document.getElementById('rPrice').style.color = col;
+    document.getElementById('rChg').textContent = `${isUp?'+':''}${pct}%`;
+    document.getElementById('rChg').style.color = col;
+    document.getElementById('obMid').textContent = fmt(currentPrice);
+    document.getElementById('obMid').style.color = col;
+    document.getElementById('obChg').textContent = `${arrow} ${fmt(Math.abs(chg))} (${isUp?'+':''}${pct}%)`;
+    document.getElementById('obChg').style.color = col;
+    document.getElementById('ohlcC').textContent = fmt(currentPrice);
+    document.getElementById('ohlcChg').textContent = `${isUp?'+':''}${fmt(chg)} (${isUp?'+':''}${pct}%)`;
+    document.getElementById('ohlcChg').style.color = col;
+    document.getElementById('tPrice').value = fmt(currentPrice);
+    calcTotal();
+    document.getElementById('ldrTick').textContent = `*Tick(${tick()})`;
+
+    if (Math.random() > 0.5) renderOB();
+    drawChart();
+    if (activeTab === 'fast') { buildLadder(); renderLadder(); setLdrAcct(ldrAcct); }
+  }
+}
+setInterval(updatePrice, 1400);
+
+// ═══════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeOverlay();
+});
+
+// ═══════════════════════════════════════════════════════
+// ACCOUNT MANAGER — DATA
+// ═══════════════════════════════════════════════════════
+const asetData = [
+  { code:'BBCA', name:'Bank Central Asia',      avg:9400,  last:9475,  lot:50,   shares:5000   },
+  { code:'BBRI', name:'Bank Rakyat Indonesia',  avg:4790,  last:4850,  lot:100,  shares:10000  },
+  { code:'TLKM', name:'Telkom Indonesia',       avg:3200,  last:3150,  lot:200,  shares:20000  },
+  { code:'BMRI', name:'Bank Mandiri',           avg:6200,  last:6375,  lot:30,   shares:3000   },
+  { code:'GOTO', name:'GoTo Gojek Tokopedia',   avg:88,    last:82,    lot:5000, shares:500000 },
+];
+
+let ooData = [
+  { id:1, code:'BBCA', side:'buy',  price:9450,  lot:50,  filled:0,   type:'Limit',   status:'queued',  time:'09:12:34' },
+  { id:2, code:'BBRI', side:'sell', price:4870,  lot:200, filled:80,  type:'Limit',   status:'partial', time:'09:18:07' },
+  { id:3, code:'TLKM', side:'buy',  price:3125,  lot:100, filled:0,   type:'Limit',   status:'queued',  time:'10:03:51' },
+];
+
+function renderAset() {
+  const tbody = document.getElementById('asetBody');
+  tbody.innerHTML = '';
+  let totalVal = 0, totalPnl = 0;
+  asetData.forEach(r => {
+    const val  = r.last * r.shares;
+    const cost = r.avg  * r.shares;
+    const pts  = r.last - r.avg;
+    const pct  = ((pts / r.avg) * 100).toFixed(2);
+    const isUp = pts >= 0;
+    totalVal += val; totalPnl += val - cost;
+    const tr = document.createElement('tr');
+    tr.className = 'acct-tr';
+    tr.title = 'Klik 2x untuk Jual cepat';
+    tr.innerHTML = `
+      <td class="acct-td">${r.code}</td>
+      <td class="acct-td name">${r.name}</td>
+      <td class="acct-td">${fmt(r.avg)}</td>
+      <td class="acct-td ${isUp?'up':'dn'}">${fmt(r.last)}</td>
+      <td class="acct-td">${fmt(r.lot)}</td>
+      <td class="acct-td">${fmt(r.shares)}</td>
+      <td class="acct-td">${fmt(val)}</td>
+      <td class="acct-td ${isUp?'up':'dn'}">${isUp?'+':''}${fmt(pts)}</td>
+      <td class="acct-td ${isUp?'up':'dn'}">${isUp?'+':''}${pct}%</td>
+    `;
+    tr.addEventListener('dblclick', () => {
+      // Double click → go to Trade tab, set SELL, prefill price
+      switchTab('trade');
+      setMode('jual');
+      document.getElementById('tPrice').value = fmt(r.last);
+      calcTotal();
+      showAck('sell', `Siap jual ${r.code} — masukkan lot di Trade`);
+    });
+    tbody.appendChild(tr);
+  });
+  // Footer totals
+  const totalPct = ((totalPnl / (totalVal - totalPnl)) * 100).toFixed(2);
+  const isUp = totalPnl >= 0;
+  document.getElementById('totalPortoVal').textContent = 'Rp' + fmt(totalVal);
+  document.getElementById('totalPortoPnl').textContent =
+    `${isUp?'▲':'▼'} ${isUp?'+':''}Rp${fmt(Math.abs(totalPnl))} (${isUp?'+':''}${totalPct}%)`;
+  document.getElementById('totalPortoPnl').className = `acct-footer-val ${isUp?'up':'dn'}`;
+}
+
+function renderOO() {
+  const tbody = document.getElementById('ooBody');
+  tbody.innerHTML = '';
+  ooData.forEach(r => {
+    const val = r.price * r.lot * 100;
+    const tr = document.createElement('tr');
+    tr.className = 'oo-tr';
+    tr.innerHTML = `
+      <td class="oo-td">${r.code}</td>
+      <td class="oo-td ${r.side==='buy'?'buy-label':'sell-label'}">${r.side==='buy'?'BELI':'JUAL'}</td>
+      <td class="oo-td">${fmt(r.price)}</td>
+      <td class="oo-td">${r.lot}</td>
+      <td class="oo-td">${r.filled}</td>
+      <td class="oo-td">${fmt(val)}</td>
+      <td class="oo-td">${r.type}</td>
+      <td class="oo-td"><span class="oo-status ${r.status}">${r.status==='queued'?'Antri':r.status==='partial'?'Parsial':'Terisi'}</span></td>
+      <td class="oo-td">${r.time}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('ooCount').textContent = `${ooData.length} order aktif`;
+}
+
+function withdrawAll() {
+  if (!ooData.length) return;
+  const n = ooData.length;
+  ooData = [];
+  renderOO();
+  showAck('sell', `${n} order ditarik dari JATS`);
+}
+
+function switchAcctTab(tab) {
+  const map = { aset: ['acctTabAset','acctAset'], order: ['acctTabOrder','acctOrder'], hist: ['acctTabHist','acctHist'] };
+  Object.entries(map).forEach(([k,[btn,pane]]) => {
+    document.getElementById(btn).classList.toggle('active', k === tab);
+    document.getElementById(pane).classList.toggle('active', k === tab);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+renderOB();
+buildLadder();
+calcTotal();
+renderAset();
+renderOO();
+window.addEventListener('resize', drawChart);
+requestAnimationFrame(drawChart);
+</script>
+</body>
+</html>
